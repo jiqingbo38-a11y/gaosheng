@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>报价计算软件</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;--card:#fff;--text:#172033;--muted:#667085;--line:#e6e8ef;--accent:#2563eb;--accent2:#0f172a;--good:#0f9f6e;--warn:#d97706;--danger:#dc2626;
+      --shadow:0 16px 40px rgba(20,30,55,.08);--radius:18px;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;background:linear-gradient(135deg,#f7f9ff,#f4f5f7);color:var(--text)}
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}.title h1{font-size:30px;margin:0 0 6px;letter-spacing:.5px}.title p{margin:0;color:var(--muted);font-size:14px}.actions{display:flex;gap:10px;flex-wrap:wrap}button{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:white;box-shadow:0 8px 18px rgba(37,99,235,.2)}button.secondary{background:white;color:var(--accent2);border:1px solid var(--line);box-shadow:none}button.danger{background:#fff;color:var(--danger);border:1px solid #fecaca;box-shadow:none}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.card{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.card h2{font-size:18px;margin:0;padding:18px 20px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#fff,#f8fafc)}.content{padding:18px 20px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field label{display:block;font-size:13px;font-weight:700;color:#344054;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;border:1px solid #d9deea;border-radius:12px;padding:11px 12px;font-size:15px;background:#fff;color:var(--text);outline:none}.field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}.field small{display:block;margin-top:5px;color:var(--muted);font-size:12px}.span-2{grid-column:span 2}.span-3{grid-column:span 3}.summary{display:grid;gap:12px}.metric{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:#fff}.metric .k{color:var(--muted);font-size:13px}.metric .v{font-size:19px;font-weight:900}.metric.big{background:linear-gradient(135deg,#172033,#2a3c61);color:#fff;border:0}.metric.big .k{color:#d7deea}.metric.big .v{font-size:30px}.metric.good .v{color:var(--good)}.metric.warn .v{color:var(--warn)}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--muted);background:#f8fafc}.note{color:var(--muted);font-size:13px;line-height:1.7}.quote-box{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}.quote-head{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #d7dce8;padding-bottom:12px;margin-bottom:12px}.quote-head h3{margin:0;font-size:20px}.quote-total{font-size:28px;font-weight:900;color:var(--accent)}.pill{display:inline-flex;align-items:center;border-radius:999px;background:#eef4ff;color:#1d4ed8;font-size:12px;font-weight:700;padding:5px 9px}@media(max-width:900px){.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.span-2,.span-3{grid-column:auto}.hero{align-items:flex-start;flex-direction:column}}@media print{body{background:#fff}.actions,.input-card,.detail-card{display:none}.wrap{padding:0}.grid{display:block}.card{box-shadow:none;border:0}.card h2{display:none}.content{padding:0}.quote-box{border:0}.quote-head{margin-top:20px}.print-title{display:block!important}}
+    .print-title{display:none;text-align:center;font-size:24px;font-weight:900;margin:18px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="title">
+        <h1>报价计算软件</h1>
+        <p>根据上传 Excel 表格公式制作：纸张金额、印刷/覆膜/烫金/刀版/冲压/打包/运费、成本单价与报价自动计算。</p>
+      </div>
+      <div class="actions">
+        <button onclick="window.print()">打印 / 导出PDF</button>
+        <button class="secondary" onclick="saveData()">保存当前报价</button>
+        <button class="danger" onclick="resetForm()">恢复表格默认值</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card input-card">
+        <h2>报价参数</h2>
+        <div class="content">
+          <div class="form-grid">
+            <div class="field"><label>客户名称</label><input id="customer" value="客户" /></div>
+            <div class="field"><label>产品名称</label><input id="product" value="纸张印刷品" /></div>
+            <div class="field"><label>报价日期</label><input id="date" type="date" /></div>
+
+            <div class="field"><label>纸张尺寸① / 米</label><input id="sizeA" type="number" step="0.001" value="0.547" /></div>
+            <div class="field"><label>纸张尺寸② / 米</label><input id="sizeB" type="number" step="0.001" value="0.787" /></div>
+            <div class="field"><label>纸张克重</label><input id="gram" type="number" step="0.01" value="0.35" /></div>
+
+            <div class="field"><label>纸张价格</label><input id="paperPrice" type="number" step="0.01" value="3.9" /></div>
+            <div class="field"><label>生产数量</label><input id="qty" type="number" step="1" value="600" /><small>用于计算纸张、覆膜、打包、运费等成本</small></div>
+            <div class="field"><label>报价数量</label><input id="quoteQty" type="number" step="1" value="1000" /><small>表格中“数量/P列”，用于计算成本单价</small></div>
+
+            <div class="field"><label>印刷</label><input id="printing" type="number" step="0.01" value="180" /></div>
+            <div class="field"><label>覆膜系数</label><input id="lamRate" type="number" step="0.01" value="0.4" /><small>公式：尺寸①×尺寸②×数量×覆膜系数</small></div>
+            <div class="field"><label>烫金</label><input id="foil" type="number" step="0.01" value="160" /></div>
+
+            <div class="field"><label>刀版</label><input id="die" type="number" step="0.01" value="70" /></div>
+            <div class="field"><label>切纸 + 打孔</label><input id="cutPunch" type="number" step="0.01" value="0" /></div>
+            <div class="field"><label>冲压</label><input id="press" type="number" step="0.01" value="80" /></div>
+
+            <div class="field"><label>打包系数</label><input id="packRate" type="number" step="0.01" value="10" /><small>公式：尺寸①×尺寸②×克重×数量÷40×打包系数</small></div>
+            <div class="field"><label>运费系数</label><input id="shipRate" type="number" step="0.01" value="0.65" /><small>公式：尺寸①×尺寸②×克重×数量×运费系数</small></div>
+            <div class="field"><label>利润/折扣系数</label><input id="profitFactor" type="number" step="0.01" value="0.8" /><small>报价 = 成本单价 ÷ 系数</small></div>
+
+            <div class="field"><label>单位</label><input id="unit" value="张" /></div>
+            <div class="field span-2"><label>备注</label><input id="remark" value="报价仅供参考，最终价格以实际工艺和数量确认为准。" /></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>自动计算结果</h2>
+        <div class="content summary">
+          <div class="metric big"><div><div class="k">最终报价单价</div><div class="v" id="quotePrice">¥0.00</div></div><span class="pill" id="unitPill">/ 张</span></div>
+          <div class="metric good"><div class="k">成本单价</div><div class="v" id="costUnit">¥0.00</div></div>
+          <div class="metric"><div class="k">总成本</div><div class="v" id="totalCost">¥0.00</div></div>
+          <div class="metric warn"><div class="k">纸张金额</div><div class="v" id="paperAmount">¥0.00</div></div>
+          <div class="note">公式完全按 Excel 第一行数据逻辑制作：成本单价 = 各项成本合计 ÷ 报价数量；报价 = 成本单价 ÷ 利润/折扣系数。</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card detail-card" style="margin-top:16px">
+      <h2>费用明细</h2>
+      <div class="content">
+        <table>
+          <thead><tr><th>项目</th><th>金额</th><th>计算说明</th></tr></thead>
+          <tbody id="detailRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2>报价单</h2>
+      <div class="content">
+        <div class="print-title">报价单</div>
+        <div class="quote-box" id="quoteBox">
+          <div class="quote-head">
+            <div>
+              <h3 id="qProduct">纸张印刷品</h3>
+              <p class="note" style="margin:6px 0 0">客户：<span id="qCustomer">客户</span>　日期：<span id="qDate"></span></p>
+            </div>
+            <div style="text-align:right">
+              <div class="note">报价单价</div>
+              <div class="quote-total" id="qTotal">¥0.00</div>
+            </div>
+          </div>
+          <table>
+            <tbody>
+              <tr><td>尺寸</td><td id="qSize"></td></tr>
+              <tr><td>克重 / 纸张价格</td><td id="qPaper"></td></tr>
+              <tr><td>生产数量 / 报价数量</td><td id="qQty"></td></tr>
+              <tr><td>单位</td><td id="qUnit"></td></tr>
+              <tr><td>备注</td><td id="qRemark"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+  const ids = ['customer','product','date','sizeA','sizeB','gram','paperPrice','qty','quoteQty','printing','lamRate','foil','die','cutPunch','press','packRate','shipRate','profitFactor','unit','remark'];
+  const money = n => '¥' + (isFinite(n) ? Number(n).toFixed(2) : '0.00');
+  const num = id => parseFloat(document.getElementById(id).value) || 0;
+  const text = id => document.getElementById(id).value || '';
+  function calc(){
+    const A=num('sizeA'), B=num('sizeB'), C=num('gram'), D=num('paperPrice'), E=num('qty'), P=num('quoteQty') || 1;
+    const F=A*B*C*D*E;
+    const G=num('printing');
+    const H=A*B*E*num('lamRate');
+    const I=num('foil');
+    const J=num('die');
+    const K=num('cutPunch');
+    const L=num('press');
+    const M=A*B*C*E/40*num('packRate');
+    const N=A*B*C*E*num('shipRate');
+    const total=F+G+K+M+N+J+L+H+I;
+    const O=total/P;
+    const quote=O/(num('profitFactor') || 1);
+    const rows=[
+      ['纸张金额',F,'尺寸①×尺寸②×克重×纸张价格×生产数量'],['印刷',G,'手动输入'],['覆膜',H,'尺寸①×尺寸②×生产数量×覆膜系数'],['烫金',I,'手动输入'],['刀版',J,'手动输入'],['切纸+打孔',K,'手动输入'],['冲压',L,'手动输入'],['打包',M,'尺寸①×尺寸②×克重×生产数量÷40×打包系数'],['运费',N,'尺寸①×尺寸②×克重×生产数量×运费系数']
+    ];
+    document.getElementById('paperAmount').textContent=money(F);
+    document.getElementById('totalCost').textContent=money(total);
+    document.getElementById('costUnit').textContent=money(O);
+    document.getElementById('quotePrice').textContent=money(quote);
+    document.getElementById('qTotal').textContent=money(quote);
+    document.getElementById('unitPill').textContent='/ '+text('unit');
+    document.getElementById('detailRows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${money(r[1])}</td><td>${r[2]}</td></tr>`).join('')+`<tr><td><b>合计成本</b></td><td><b>${money(total)}</b></td><td>所有成本项相加</td></tr>`;
+    document.getElementById('qProduct').textContent=text('product');
+    document.getElementById('qCustomer').textContent=text('customer');
+    document.getElementById('qDate').textContent=text('date');
+    document.getElementById('qSize').textContent=`${A} × ${B} 米`;
+    document.getElementById('qPaper').textContent=`克重 ${C}，纸张价格 ${D}`;
+    document.getElementById('qQty').textContent=`生产数量 ${E}，报价数量 ${P}`;
+    document.getElementById('qUnit').textContent=text('unit');
+    document.getElementById('qRemark').textContent=text('remark');
+  }
+  function saveData(){localStorage.setItem('quoteAppData', JSON.stringify(Object.fromEntries(ids.map(id=>[id,document.getElementById(id).value])))); alert('已保存当前报价参数。');}
+  function loadData(){const d=JSON.parse(localStorage.getItem('quoteAppData')||'{}'); ids.forEach(id=>{if(d[id]!==undefined)document.getElementById(id).value=d[id]});}
+  function resetForm(){localStorage.removeItem('quoteAppData'); location.reload();}
+  ids.forEach(id=>document.getElementById(id).addEventListener('input', calc));
+  document.getElementById('date').valueAsDate = new Date();
+  loadData(); calc();
+</script>
+</body>
+</html>
